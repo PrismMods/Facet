@@ -67,7 +67,7 @@ namespace Facet.Mod
                 NavItem.Heading(null, CardsItem = new NavItem("Cards", Cards), FeatureItem = new NavItem("Feature", Feature)),
                 NavItem.Heading(null, TilesItem = new NavItem("Tiles", Tiles), TabsItem = new NavItem("Tabs", TabPages), FormsItem = new NavItem("Forms", GalleryForms.Build), ListsItem = new NavItem("Lists", GalleryLists.Build)),
             });
-            return _win;
+            return GalleryLook.Dress(_win);
         }
 
         static void Cards(VisualElement p)

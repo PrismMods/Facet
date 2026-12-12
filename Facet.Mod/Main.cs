@@ -22,6 +22,8 @@ namespace Facet.Mod
         static bool _auto, _started;
 
         internal static string LogPath => _log;
+        /// The autotest is armed for this run.
+        internal static bool Auto => _auto;
 
         internal static void Log(string s)
         {
