@@ -124,11 +124,11 @@ namespace Facet.Mod
                 Check(Mathf.Abs(r.End - r.Y0 - 60f) <= 0.5f, "...and it settles one notch (60 px) further", (r.End - r.Y0).ToString());
                 Check(r.Idle, "...after which its scheduled item is paused");
 
-                float unity = 3f * sv.mouseWheelScrollSize;
+                const float unity = 60f;   // Facet's own speed, set on the view as the event comes in
                 yield return Glided(sv, () => SendWheel(s.Root, sv, 3f), r);
                 Check(Mathf.Approximately(r.Same, r.Y0), "the panel's own wheel event adds no instant step", (r.Same - r.Y0).ToString());
                 Check(Between(r.Mid, r.Y0, r.Y0 + unity), "...glides: a quarter in the offset is between start and target", r.Y0 + " < " + r.Mid + " < " + (r.Y0 + unity));
-                Check(Mathf.Abs(r.End - r.Y0 - unity) <= 0.5f, "...and settles Unity's own step further (3 x its scroll size)", (r.End - r.Y0) + " vs " + unity);
+                Check(Mathf.Abs(r.End - r.Y0 - unity) <= 0.5f, "...and settles the same 60 px further", (r.End - r.Y0) + " vs " + unity);
 
                 float y0 = sv.scrollOffset.y, t0;
                 Facet.Input.TickWheel(c, -1f); yield return null;
@@ -195,7 +195,7 @@ namespace Facet.Mod
                 for (int i = 0; i < 30; i++)
                 {
                     if (i >= 20) { trail += sum - sv.scrollOffset.y; fed++; }   // what the last frame's step left to go
-                    Facet.Input.TickWheel(c, -0.05f); sum += 20f;   // a trackpad's fraction: 0.05 x 400 px
+                    Facet.Input.TickWheel(c, -1f / 3f); sum += 20f;   // a trackpad's fraction: a third of 60 px
                     last = Time.realtimeSinceStartup;
                     if (i == 0) first = last;
                     yield return null;

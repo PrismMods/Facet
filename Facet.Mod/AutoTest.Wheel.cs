@@ -42,6 +42,13 @@ namespace Facet.Mod
                 Facet.Input.TickWheel(c, -1f);
                 Check(Mathf.Abs(sv.scrollOffset.y - y0 - 40f) <= 1f, "changing the host's speed changes the next step", (sv.scrollOffset.y - y0).ToString());
                 yield return null;
+                speed = 0f;   // none of the host's: Facet's own 60, a trackpad's fraction unboosted
+                y0 = sv.scrollOffset.y;
+                Anim.SmoothScroll = false;
+                Facet.Input.TickWheel(c, -0.1f);
+                Check(Mathf.Abs(sv.scrollOffset.y - y0 - 6f) <= 1f, "without a host's speed a trackpad's 0.1 scrolls 6 px", (sv.scrollOffset.y - y0).ToString());
+                yield return null;
+                speed = 40f;
                 // The panel's own path: a WheelEvent as Unity 6's input layer sends one notch down (delta.y 3).
                 y0 = sv.scrollOffset.y;
                 var ev = new Event { type = EventType.ScrollWheel, delta = new Vector2(0f, 3f), mousePosition = sv.worldBound.center };

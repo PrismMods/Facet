@@ -202,7 +202,6 @@ namespace Facet
         private static void NativeStep(VisualElement target, Host host)
         {
             float speed = host.WheelSpeed;
-            if (speed <= 0f) return;
             for (var sv = target as ScrollView ?? target?.GetFirstAncestorOfType<ScrollView>(); sv != null; sv = sv.GetFirstAncestorOfType<ScrollView>())
                 sv.mouseWheelScrollSize = speed / NativeUnitsPerWheel;
         }
@@ -264,9 +263,7 @@ namespace Facet
             if (target.mode == ScrollViewMode.Horizontal)
             {
                 if (WheelHandledThisFrame) return;
-                float sx = Host.For(root).WheelSpeed;
-                float dx = sx > 0f ? delta * sx : Mathf.Abs(delta) < 0.6f ? delta * 400f : delta * 60f;
-                ScrollX(target, target.scrollOffset.x - dx);
+                ScrollX(target, target.scrollOffset.x - delta * Host.For(root).WheelSpeed);
                 return;
             }
 
@@ -287,14 +284,10 @@ namespace Facet
                 return;
             }
 
-            /* A wheel notch reports ±1; a trackpad reports fractions — the measured value here was
-               -0.05, which at the 40px-per-unit this used to apply moved the page TWO pixels and
-               looked exactly like nothing happening. Scale the two separately: a notch is worth
-               about three rows, and a trackpad's continuous stream is worth enough per event to
-               keep up with the finger. A host that gives a WheelSpeed gets one linear step instead, so
-               its windows scroll like its other menus at the player's setting. */
-            float speed = Host.For(root).WheelSpeed;
-            float px = speed > 0f ? delta * speed : Mathf.Abs(delta) < 0.6f ? delta * 400f : delta * 60f;
+            /* One linear step for a notch (±1) and a trackpad alike. A trackpad sends a fraction every frame,
+               from 0.05 at the start of a swipe to several units in a fast one: boosted (fractions were once x400),
+               a swipe flew through the page, and 0.5 moved further than 1. */
+            float px = delta * Host.For(root).WheelSpeed;
             if (Glide.On) { Glide.Polled(target, -px, max, Host.For(root)); return; }
             var o = target.scrollOffset;
             float before = o.y;
