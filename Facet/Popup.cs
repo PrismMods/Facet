@@ -311,6 +311,7 @@ namespace Facet
             Content.style.left = left;
             Content.style.top = top;
             Content.style.visibility = Visibility.Visible;
+            Anim.SlideIn(Content, _modal ? 0f : -6f, 150);   // as if dropping out of its button
             // Next tick: it is still hidden until this style applies, and a hidden element takes no focus.
             if (_focus != null) Content.schedule.Execute(() => { if (IsOpen) _focus.Focus(); });
         }
@@ -326,9 +327,23 @@ namespace Facet
             var fe = fc != null ? fc.focusedElement as VisualElement : null;
             if (fe != null && Content.Contains(fe)) fe.Blur();
             if (_catcher != null) _catcher.RemoveFromHierarchy();
-            Content.RemoveFromHierarchy();
-            if (Newest(_modal) == null) { var s = _modal ? _modals : _popups; if (s != null) s.Visible = false; }
+            var s = _modal ? _modals : _popups;
+            if (Newest(_modal) == null && s != null) s.Visible = false;
+            Leave(s);
             if (_onClose != null) Safe.Run(Facet.Host.For(_anchor), "Popup.onClose", _onClose);
+        }
+
+        // The closed card fades where it stood. Its surface already counts as hidden, so it holds no key and no wheel.
+        private void Leave(Surface s)
+        {
+            if (Content.panel == null || s == null || s.Root == null || Motion.Scale(Anim.Fast) <= 0) { Content.RemoveFromHierarchy(); return; }
+            Content.SetEnabled(false);
+            s.Root.style.display = DisplayStyle.Flex;
+            Anim.Fade(Content, 0f, Anim.Fast, () =>
+            {
+                Content.RemoveFromHierarchy();
+                if (!s.Visible && s.Root != null) s.Root.style.display = DisplayStyle.None;
+            });
         }
 
         /// Close every open popup — for a host tearing its UI down.
