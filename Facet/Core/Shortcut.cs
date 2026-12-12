@@ -27,6 +27,14 @@ namespace Facet
                        : (c ? "Ctrl+" : "") + (sh ? "Shift+" : "") + (a ? "Alt+" : "") + written;
         }
 
+        /// A key row's chord, in words on every system (symbols of a pixel or two do not read beside a letter): Cmd is
+        /// Ctrl's name on a Mac.
+        internal static string Spelled(string s, bool mac)
+        {
+            string t = Display(s, false);
+            return mac && t.StartsWith("Ctrl+", System.StringComparison.Ordinal) ? "Cmd+" + t.Substring(5) : t;
+        }
+
         // Peels "Mod+" prefixes off; what is left is the key as written ("+" alone is a key: "Ctrl++").
         private static bool Split(string s, out bool ctrl, out bool shift, out bool alt, out string key)
         {

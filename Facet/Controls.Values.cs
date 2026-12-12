@@ -562,7 +562,7 @@ namespace Facet
         {
             if (mixed) Words.Label(b, "Mixed", true);
             else if (string.IsNullOrEmpty(name)) Words.Label(b, "Unbound", true);
-            else b.text = chord ? Shortcut.Display(name, Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor) : name;
+            else b.text = chord ? Shortcut.Spelled(name, Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor) : name;
         }
 
         // A number box's text while its row is bound to many items that disagree.

@@ -695,6 +695,8 @@ static class FacetTest {
         Check(!Shortcut.TryParse("Ctrl+Foo", out _, out _, out _, out _) && !Shortcut.TryParse("C+X", out _, out _, out _, out _), "an unknown key or modifier fails");
         Check(Shortcut.Display("Alt+Shift+Cmd+]", true) == "\u2318\u21E7\u2325]" && Shortcut.Display("shift+alt+del", false) == "Shift+Alt+Del",
               "display orders the modifiers and keeps the key as written", Shortcut.Display("Alt+Shift+Cmd+]", true) + " / " + Shortcut.Display("shift+alt+del", false));
+        Check(Shortcut.Spelled("Shift+Ctrl+K", true) == "Cmd+Shift+K" && Shortcut.Spelled("Ctrl+K", false) == "Ctrl+K" && Shortcut.Spelled("Shift+P", true) == "Shift+P",
+              "a key row spells its modifiers", Shortcut.Spelled("Shift+Ctrl+K", true));
         Check(Shortcut.Display("nonsense+", false) == "nonsense+" && Shortcut.Display(null, true) == "", "text that does not parse shows as given");
     }
 
