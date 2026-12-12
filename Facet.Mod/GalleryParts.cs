@@ -99,8 +99,8 @@ namespace Facet.Mod
         // Task 14 times its first open: two cards and a tile grid make it a whole suite page.
         internal static void Feature(VisualElement p)
         {
-            Controls.PageHeader(p, "Judgement counter", Bind.To(() => Model.Feature, v => Model.Feature = v), o => { o.Id = "head"; o.Description = "Counts each judgement"; });
-            Controls.PageHeader(p, "Other feature", null, o => { o.Id = "head2"; o.DescriptionText = () => Model.Desc; });
+            GalleryLook.Header(Controls.PageHeader(p, "Judgement counter", Bind.To(() => Model.Feature, v => Model.Feature = v), o => { o.Id = "head"; o.Description = "Counts each judgement"; }).Root);
+            GalleryLook.Header(Controls.PageHeader(p, "Other feature", null, o => { o.Id = "head2"; o.DescriptionText = () => Model.Desc; }).Root);
             var cols = Controls.Columns(p);
             VisualElement left = cols.Left, right = cols.Right;
             left.name = "feat-left"; right.name = "feat-right";

@@ -101,6 +101,7 @@ namespace Facet.Mod
                     b.style.height = 31f;
                     b.style.paddingLeft = b.style.paddingRight = 14f;
                 }
+                else if (b.text == "\u21B6" || b.text == "\u21B7") b.style.fontSize = 24f;   // SUIT's fallback draws them small
             w.TitleLabel.style.fontSize = sz.Title;
             var bar = w.TitleBarRight.parent;
             bar.style.paddingLeft = 18f; bar.style.paddingRight = 12f; bar.style.paddingTop = 6f;
@@ -109,7 +110,7 @@ namespace Facet.Mod
 
             var first = w.Body.Q<ScrollView>();
             var split = first == null ? null : first.parent;
-            if (w.MainNav == null || split == null || split.childCount < 3) { Page(first); return w; }
+            if (w.MainNav == null || split == null || split.childCount < 3) { bar.style.paddingLeft = 12f; Page(first); return w; }
             // A sidebar: its line stops short of the window's edges and stands as far from it as it does from them.
             var handle = split[split.IndexOf(first) + 1];
             handle.style.marginLeft = 7f;
@@ -119,6 +120,14 @@ namespace Facet.Mod
             pane.style.paddingLeft = 8f;
             Page(pane.Q<ScrollView>());
             return w;
+        }
+
+        /// Lines a page header up with the text of the rows under it.
+        internal static void Header(VisualElement header)
+        {
+            if (Main.Auto) return;
+            var s = Theme.For(header).Sizes;
+            header.style.paddingLeft = s.Line + s.Pad;
         }
 
         // The scrollbar stands out at the window's edge, off the controls; headings read as written, not in capitals.
