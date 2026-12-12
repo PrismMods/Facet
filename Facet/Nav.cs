@@ -907,6 +907,7 @@ namespace Facet
             if (build == null) return;
             _stack.Add(new KeyValuePair<string, Action<VisualElement>>(title, build));
             RebuildContent();
+            Slide(1f);
         }
 
         public void Pop()
@@ -914,6 +915,19 @@ namespace Facet
             if (_stack.Count == 0) return;
             _stack.RemoveAt(_stack.Count - 1);
             RebuildContent();
+            Slide(-1f);
+        }
+
+        // A drill-down page comes in from the right, the page gone back to from the left. The scroll view moves: its
+        // content's own translate is the scroll offset.
+        private void Slide(float from)
+        {
+            Anim.Run(_contentScroll, 0f, 1f, 150, (e, t) =>
+            {
+                float k = Anim.Ease(t);
+                e.style.opacity = k;
+                e.style.translate = new Translate(from * 12f * (1f - k), 0f, 0f);
+            });
         }
 
         /// Rebuild the open page in place, for a host whose values changed underneath it.
