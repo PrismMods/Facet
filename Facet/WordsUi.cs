@@ -83,6 +83,15 @@ namespace Facet {
             Label(e, english, own);
         }
 
+        /// Undoes Caps' capitals: the label reads as its writer spelled it.
+        internal static void Plain(Label e) {
+            var k = Data.Find<Key>(e);
+            if (k == null || !k.Upper) return;
+            k.Upper = false;
+            e.text = k.Shown = Shown(k, k.Labelled);
+            e.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
+        }
+
         static string Shown(Key k, Host h) {
             var s = Show(k.Text, h, k.OwnText);
             return k.Upper ? s.ToUpperInvariant() : s;
