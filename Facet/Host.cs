@@ -15,7 +15,7 @@ namespace Facet {
         public Func<Cursors.Kind, bool> Cursor;
         /// Panel px one wheel unit scrolls (Input.mouseScrollDelta 1, a notch), linear on the polled and the
         /// panel's own wheel path alike; asked on every scroll, so a setting applies at once. null or <= 0
-        /// keeps Facet's own (a notch 60, a trackpad fraction x400).
+        /// is Facet's own 60.
         public Func<float> WheelSpeed;
         public int RefreshMs = 100;
         /// null keeps Facet's own font lists.
@@ -162,8 +162,15 @@ namespace Facet {
 
         internal bool LabelIds => _o.LabelIds;
 
-        /// The host's wheel speed, or 0 for Facet's own; asked on every scroll.
-        internal float WheelSpeed => _o.WheelSpeed == null ? 0f : Safe.Get(this, "WheelSpeed", _o.WheelSpeed, 0f);
+        /// The host's wheel speed, else Facet's own; asked on every scroll.
+        internal float WheelSpeed
+        {
+            get
+            {
+                float speed = _o.WheelSpeed == null ? 0f : Safe.Get(this, "WheelSpeed", _o.WheelSpeed, 0f);
+                return speed > 0f ? speed : 60f;
+            }
+        }
     }
 
     public static partial class Safe {

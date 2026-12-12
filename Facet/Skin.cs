@@ -125,33 +125,55 @@ namespace Facet
                without this, scrolled rows draw over whatever sits above the view (a window's title
                bar, its search box). */
             view.style.overflow = Overflow.Hidden;
+            // A pixel of rounding makes a page "wider" than its view: one that scrolls one way shows that way's bar only.
+            if (view.mode == ScrollViewMode.Vertical) view.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            else if (view.mode == ScrollViewMode.Horizontal) view.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             if (view.contentViewport != null) view.contentViewport.style.overflow = Overflow.Hidden;
         }
 
+        // Every part is laid out by the theme a runtime panel has not got: unplaced, the bar is as tall as nothing. It
+        // lies over the view's edge, so showing it moves no content.
         private static void Scroller(Scroller s, float radius)
         {
             if (s == null) return;
-            s.style.width = 10f;
+            bool tall = s.direction == SliderDirection.Vertical;
+            s.style.position = Position.Absolute;
+            s.style.right = 0f; s.style.bottom = 0f;
+            if (tall) { s.style.top = 0f; s.style.width = 10f; } else { s.style.left = 0f; s.style.height = 10f; }
             var slider = s.slider;
             if (slider != null)
             {
+                Fill(slider);
+                Fill(slider.Q(className: "unity-base-slider__input"));
+                Fill(slider.Q(className: "unity-base-slider__drag-container"));
                 var tracker = slider.Q(className: "unity-base-slider__tracker");
-                if (tracker != null)
-                {
-                    Ui.SetBorderWidth(tracker, 0f);
-                }
+                if (tracker != null) tracker.style.display = DisplayStyle.None;
                 var dragger = slider.Q(className: "unity-base-slider__dragger");
                 if (dragger != null)
                 {
-                    Paint.Bg(dragger, Role.RowHover);
-                    dragger.style.width = 6f;
-                    Ui.SetRadius(dragger, radius);
+                    Paint.Bg(dragger, Role.TextMuted);
+                    dragger.style.position = Position.Absolute;
+                    if (tall) { dragger.style.left = 3f; dragger.style.width = 4f; } else { dragger.style.top = 3f; dragger.style.height = 4f; }
+                    dragger.style.opacity = ThumbRest;
+                    Ui.SetRadius(dragger, Mathf.Min(radius, 2f));
                     Ui.SetBorderWidth(dragger, 0f);
+                    Events.On<MouseEnterEvent>(s, _ => dragger.style.opacity = 1f);
+                    Events.On<MouseLeaveEvent>(s, _ => dragger.style.opacity = ThumbRest);
                 }
             }
             // The arrow buttons are pure theme: with none, they are invisible dead space.
             if (s.lowButton != null) s.lowButton.style.display = DisplayStyle.None;
             if (s.highButton != null) s.highButton.style.display = DisplayStyle.None;
+        }
+
+        private const float ThumbRest = 0.45f;
+
+        private static void Fill(VisualElement e)
+        {
+            if (e == null) return;
+            e.style.position = Position.Absolute;
+            e.style.left = 0f; e.style.right = 0f; e.style.top = 0f; e.style.bottom = 0f;
+            e.style.marginLeft = 0f; e.style.marginRight = 0f; e.style.marginTop = 0f; e.style.marginBottom = 0f;
         }
 
         /* A wheel path that does not rely on the host forwarding scroll.
@@ -202,7 +224,6 @@ namespace Facet
         private static void NativeStep(VisualElement target, Host host)
         {
             float speed = host.WheelSpeed;
-            if (speed <= 0f) return;
             for (var sv = target as ScrollView ?? target?.GetFirstAncestorOfType<ScrollView>(); sv != null; sv = sv.GetFirstAncestorOfType<ScrollView>())
                 sv.mouseWheelScrollSize = speed / NativeUnitsPerWheel;
         }
@@ -264,9 +285,7 @@ namespace Facet
             if (target.mode == ScrollViewMode.Horizontal)
             {
                 if (WheelHandledThisFrame) return;
-                float sx = Host.For(root).WheelSpeed;
-                float dx = sx > 0f ? delta * sx : Mathf.Abs(delta) < 0.6f ? delta * 400f : delta * 60f;
-                ScrollX(target, target.scrollOffset.x - dx);
+                ScrollX(target, target.scrollOffset.x - delta * Host.For(root).WheelSpeed);
                 return;
             }
 
@@ -287,14 +306,10 @@ namespace Facet
                 return;
             }
 
-            /* A wheel notch reports ±1; a trackpad reports fractions — the measured value here was
-               -0.05, which at the 40px-per-unit this used to apply moved the page TWO pixels and
-               looked exactly like nothing happening. Scale the two separately: a notch is worth
-               about three rows, and a trackpad's continuous stream is worth enough per event to
-               keep up with the finger. A host that gives a WheelSpeed gets one linear step instead, so
-               its windows scroll like its other menus at the player's setting. */
-            float speed = Host.For(root).WheelSpeed;
-            float px = speed > 0f ? delta * speed : Mathf.Abs(delta) < 0.6f ? delta * 400f : delta * 60f;
+            /* One linear step for a notch (±1) and a trackpad alike. A trackpad sends a fraction every frame,
+               from 0.05 at the start of a swipe to several units in a fast one: boosted (fractions were once x400),
+               a swipe flew through the page, and 0.5 moved further than 1. */
+            float px = delta * Host.For(root).WheelSpeed;
             if (Glide.On) { Glide.Polled(target, -px, max, Host.For(root)); return; }
             var o = target.scrollOffset;
             float before = o.y;

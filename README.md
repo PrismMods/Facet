@@ -725,7 +725,7 @@ and its 7 px handle, the handle alone with the rail shut, or the icon strip when
 | Area | API |
 |---|---|
 | Animation | `Anim.Speed` (shared); `Anim.Hover`; `Anim.SmoothScroll` (shared, default off): a wheel step glides there (OutCirc, 200 ms at speed 1) instead of jumping |
-| Wheel | `Input.TickWheel`, once per frame; `HostOptions.WheelSpeed`, panel px per wheel unit, linear on the polled and the panel's own wheel path (default: Facet's own steps) |
+| Wheel | `Input.TickWheel`, once per frame; `HostOptions.WheelSpeed`, panel px per wheel unit, linear on the polled and the panel's own wheel path (default: 60) |
 | Fonts | `Fonts.Has`; zh and ja |
 | Theme | `Role.Rail/Line/Off/Guide`; `Theme.Sizes`, `Theme.Looks`, `Theme.Notify()`; `Sizes` (with `ControlPad`, `FieldPad`, `ItemHeight`, `RowPadY` above and below a row's text, `TabGap` under a tab row); `Looks` (with `Group`, `Stage`); `Look.SelectedBorder`, `Look.Copy()` |
 | Primitives | `Ui.Caps`; `Ui.Text`, `Muted`, `Caps`, `Btn` and `List` take the parent first; `Window.TitleBarLeft`; `Facet.Tokens` removed |

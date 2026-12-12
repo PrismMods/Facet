@@ -67,7 +67,7 @@ namespace Facet.Mod
                 NavItem.Heading(null, CardsItem = new NavItem("Cards", Cards), FeatureItem = new NavItem("Feature", Feature)),
                 NavItem.Heading(null, TilesItem = new NavItem("Tiles", Tiles), TabsItem = new NavItem("Tabs", TabPages), FormsItem = new NavItem("Forms", GalleryForms.Build), ListsItem = new NavItem("Lists", GalleryLists.Build)),
             });
-            return _win;
+            return GalleryLook.Dress(_win);
         }
 
         static void Cards(VisualElement p)
@@ -99,8 +99,8 @@ namespace Facet.Mod
         // Task 14 times its first open: two cards and a tile grid make it a whole suite page.
         internal static void Feature(VisualElement p)
         {
-            Controls.PageHeader(p, "Judgement counter", Bind.To(() => Model.Feature, v => Model.Feature = v), o => { o.Id = "head"; o.Description = "Counts each judgement"; });
-            Controls.PageHeader(p, "Other feature", null, o => { o.Id = "head2"; o.DescriptionText = () => Model.Desc; });
+            GalleryLook.Header(Controls.PageHeader(p, "Judgement counter", Bind.To(() => Model.Feature, v => Model.Feature = v), o => { o.Id = "head"; o.Description = "Counts each judgement"; }).Root);
+            GalleryLook.Header(Controls.PageHeader(p, "Other feature", null, o => { o.Id = "head2"; o.DescriptionText = () => Model.Desc; }).Root);
             var cols = Controls.Columns(p);
             VisualElement left = cols.Left, right = cols.Right;
             left.name = "feat-left"; right.name = "feat-right";

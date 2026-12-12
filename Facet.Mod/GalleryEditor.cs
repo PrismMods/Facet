@@ -154,7 +154,7 @@ namespace Facet.Mod
             Nav = new Nav(_win.Body, new[] { NavItem.Heading(null, UndoItem = new NavItem("Undo", Undo), CanvasItem = new NavItem("Canvas", CanvasPage),
                 ListsItem = new NavItem("Lists", Lists), ApiItem = new NavItem("API", Api), new NavItem("Regions", Regions),
                 CardsItem = new NavItem("Cards", Cards)) });
-            return _win;
+            return GalleryLook.Dress(_win);
         }
 
         static readonly Func<KeyCode, bool> KeyDown = UnityEngine.Input.GetKeyDown, KeyHeld = UnityEngine.Input.GetKey;

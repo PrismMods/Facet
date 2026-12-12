@@ -136,6 +136,7 @@ namespace Facet
 
             var right = Ui.Row(row);
             right.style.flexShrink = 0f;
+            right.style.marginLeft = sz.Pad;   // a help line as wide as its column stops short of the control
             right.name = "control";
             AddArrowSlot(row);
             return right;

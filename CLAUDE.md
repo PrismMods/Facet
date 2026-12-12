@@ -110,8 +110,8 @@ that never got them. `Ui.TickWheel` stands down only on frames where one actuall
 scroll), linear on both paths. The polled path moves delta x speed. The panel's own path moves
 `delta.y x mouseWheelScrollSize`, and Unity 6's input layer (InputForUI) sends 3 per wheel unit (read
 from the 6000.3 IL, 2026-11-12), so the root's trickle-down wheel handler sets each scroller under the
-pointer to speed / 3 before it acts. Without a speed Facet keeps its own steps (a notch 60, a fraction
-x400). Unity drops deltas under 0.1 before they become events, so small trackpad fractions scroll only
+pointer to speed / 3 before it acts. Without a speed it is Facet's own 60, linear too (fractions were
+once x400, and a trackpad swipe flew through the page). Unity drops deltas under 0.1 before they become events, so small trackpad fractions scroll only
 through the polled path.
 **A step glides while `Anim.SmoothScroll` is on** (shared, 0.2; unset reads false: the instant step). It
 eases to where the step would have jumped, OutCirc over `Motion.Scale(200)` ms read at the step (0 at speed

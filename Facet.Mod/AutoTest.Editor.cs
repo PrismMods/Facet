@@ -1662,7 +1662,7 @@ namespace Facet.Mod
                 string ch = "Ctrl+Shift+K";
                 var chord = Controls.Key(w.Body, "Chord", Bind.To(() => ch, x => ch = x), o => o.Chord = true);
                 bool mac = Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor;
-                Check(((Button)chord.Input).text == (mac ? "⌘⇧K" : "Ctrl+Shift+K"), "a Chord row shows its value as a menu shows a shortcut", ((Button)chord.Input).text);
+                Check(((Button)chord.Input).text == (mac ? "Cmd+Shift+K" : "Ctrl+Shift+K"), "a Chord row spells its modifiers out", ((Button)chord.Input).text);
 
                 /* "Rebind key": a Prompt row below the fold of a scroll, inside a Live; the Live rebuilds and the capture
                    starts in the same frame, before the new row has a layout. The prompt scrolls it into view first. */

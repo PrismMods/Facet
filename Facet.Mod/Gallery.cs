@@ -41,13 +41,14 @@ namespace Facet.Mod
             o.Log = m => Main.Log("[ui] " + m);
             o.Read = k => Store.TryGetValue(k, out var v) ? v : null;
             o.Write = (k, v) => Store[k] = v;
+            GalleryLook.Host(o);
         });
 
         public static Window Open()
         {
             if (Surface != null) { Surface.Visible = true; return _win; }
             Surface = new Surface(Host, "FacetGallery", Layer.Window);
-            _win = Build(Surface.Root, "Gallery");
+            _win = GalleryLook.Dress(Build(Surface.Root, "Gallery"));
             _win.CloseRequested += _ => Close();
             return _win;
         }
