@@ -53,6 +53,8 @@ namespace Facet.Mod
                 return File.Exists(p) ? Assembly.LoadFrom(p) : null;
             };
             Log("Facet.Mod loaded");
+            // 7th Beat Games' modding rules: the game's own log must say it is modded.
+            Debug.Log("This game is modded (Facet Gallery).");
         }
 
         internal static void Tick()
