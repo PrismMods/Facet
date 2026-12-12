@@ -6,7 +6,7 @@ using UnityEngine;
 #if ML
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(Facet.Mod.FacetMelon), "Facet Gallery", "0.2.0", "PrismMods")]
+[assembly: MelonInfo(typeof(Facet.Mod.FacetMelon), "Facet Gallery", "0.2.1", "PrismMods")]
 // No game named: MelonLoader loads a mod with no MelonGame attribute into every game.
 #else
 using UnityModManagerNet;
