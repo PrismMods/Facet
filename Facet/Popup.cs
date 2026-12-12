@@ -102,6 +102,9 @@ namespace Facet
             {
                 content.style.minWidth = anchor.layout.width;
                 var sz = Theme.For(content).Sizes;   // once, above the rows: Dark's is a fresh copy per read
+                // The chosen row wears the skin's chosen button, where that is a quiet tint; on a solid accent only its text tells.
+                var chosen = Theme.For(content).Looks.Button;
+                bool tint = chosen != null && chosen.SelectedBg != null && chosen.SelectedBg != Role.Accent;
                 for (int i = 0; i < items.Count; i++)
                 {
                     int index = i;
@@ -110,7 +113,7 @@ namespace Facet
                     row.style.height = sz.ListRowHeight;
                     row.style.paddingLeft = sz.Gap; row.style.paddingRight = sz.Gap;
                     Ui.SetRadius(row, sz.Radius);
-                    var label = Ui.Text(row, items[i], sz.Small, i == selected ? Role.Accent : Role.Text);
+                    var label = Ui.Text(row, items[i], sz.Small, i == selected && !tint ? Role.Accent : Role.Text);
                     label.pickingMode = PickingMode.Ignore;
                     if (itemFont != null)
                     {
@@ -122,7 +125,7 @@ namespace Facet
                         var fa = Safe.Get(Facet.Host.For(anchor), "Popup.Menu ItemFace", () => itemFace(index), null);
                         if (fa != null) label.style.unityFontDefinition = FontDefinition.FromSDFFont(fa);
                     }
-                    Paint.Look(row, MenuRow);
+                    Paint.Look(row, i == selected && tint ? new Look { Bg = chosen.SelectedBg } : MenuRow);
                     Events.On<PointerUpEvent>(row, e =>
                     {
                         if (e.button != 0) return;
