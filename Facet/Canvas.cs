@@ -968,7 +968,7 @@ namespace Facet
 
     public static partial class Controls
     {
-        /// A stage of the consumer's items with selection, moves and resize handles; see CanvasOptions and the README.
+        /// A stage of the consumer's items with selection, moves and resize handles; see CanvasOptions and the Canvas page of the docs (prismmods.github.io/docs/facet/canvas/).
         public static Canvas<T> Canvas<T>(VisualElement parent, string label, Action<CanvasOptions<T>> configure) where T : class
         {
             return new Canvas<T>(parent, label, ControlOptions.Make(parent, label, configure));
