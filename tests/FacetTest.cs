@@ -14,6 +14,11 @@ static class FacetTest {
     static string Show(float[] c) { return c == null ? "null" : string.Join(",", c); }
 
     static void Main() {
+        Check(OverlayScale.Normalize(float.NaN) == 1 && OverlayScale.Normalize(float.PositiveInfinity) == 1, "bad scales reset");
+        Check(OverlayScale.Normalize(.1f) == .5f && OverlayScale.Normalize(5) == 2, "overlay scale limits");
+        Check(OverlayScale.PixelsPerUnit(1920, 1080, 1920, 1080, 1) == 1, "unchanged at 100%");
+        Check(OverlayScale.PixelsPerUnit(3840, 2160, 1920, 1080, 1.5f) == 3, "retina at 150%");
+        Check(OverlayScale.PixelsPerUnit(3840, 540, 1920, 1080, .75f) == .75f, "balanced aspect ratio");
         // Before anything reads Motion: a smooth-scroll value of the wrong type is already in the shared store.
         Shared.Get<object>("Facet.SmoothScroll", () => new int[1]);
         Check(!Motion.Smooth, "a bad shared smooth-scroll value reads as off");
