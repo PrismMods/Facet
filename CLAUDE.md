@@ -316,7 +316,8 @@ it bubbling. Three causes hid behind "scrolling is broken", all found by logging
 
 - The public docs (every part and the 0.2 API table) live in the PrismWebsite repo, `docs/facet/docs/`,
   published at prismmods.github.io/docs/facet/; the README is a short overview. A public API change
-  updates them.
+  updates them, written per `../PrismWebsite/agents/docs.md` (formal voice, an example per API, every
+  example checked against source).
 - `./test.sh`: offline tests plus the grep rules (no loader or game names in `Facet/`, no `RegisterCallback`
   outside `Events.cs`, no Unity-derived public types, colour only through `Paint` except the pickers'
   swatches and a tile's data colour, no size literal in a part (`SetRadius(e, 4f)`, `fontSize = 13`),
