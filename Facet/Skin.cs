@@ -206,6 +206,8 @@ namespace Facet
                the case it needs to know about. */
             Events.On<WheelEvent>(root, e =>
             {
+                // Before Unity 6 the event carries about 1/60 of a notch; the host's poll has the real one, so it does it all.
+                if (!Fonts.FontsInherit) { e.StopPropagation(); return; }
                 _lastWheelFrame = Time.frameCount;
                 NativeStep(e.target as VisualElement, Host.For(root));
                 Glide.Native(e, Host.For(root));

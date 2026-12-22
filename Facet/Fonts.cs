@@ -185,7 +185,7 @@ namespace Facet
            font down by hand on a short schedule — list rows are recycled and popups add elements
            later — giving every text element the nearest font set above it, as inheritance would.
            Stamped elements are marked so a later font change above them still reaches them. */
-        private static readonly bool FontsInherit = UnityMajor() >= 6000;
+        internal static readonly bool FontsInherit = UnityMajor() >= 6000;   // Unity 6: also InputForUI's wheel units (Skin)
         private const string Stamped = "facet-font-handed-down";
 
         private static int UnityMajor()
