@@ -16,7 +16,7 @@ namespace Facet
         {
             public Role? Bg, Fg, Border, Tint;
             public Look Look;
-            public bool Hover, Pressed, Focus, Selected, Disabled, Hooked, Waiting, Flashing, Mesh;
+            public bool Hover, Pressed, Focus, Selected, Disabled, Hooked, Waiting, Flashing, Mesh, FromParent;
             public int Fade = -1;   // the transition duration (ms) set on the element; -1 = none yet
         }
 
@@ -52,10 +52,14 @@ namespace Facet
         /// whose look carries the hover and selected text.
         internal static void Inherit(VisualElement e)
         {
-            var s = Data.Find<State>(e);
-            if (s == null || s.Fg == null) return;
+            var s = Fonts.FontsInherit ? Data.Find<State>(e) : Data.Get<State>(e);
+            if (s == null || Fonts.FontsInherit && s.Fg == null) return;
             s.Fg = null;
             e.style.color = StyleKeyword.Null;
+            if (Fonts.FontsInherit) return;
+            // Before Unity 6 a colour set on an element doesn't reach its children (see Fonts.FontsInherit): Draw hands it down.
+            s.FromParent = true;
+            if (e.hierarchy.parent != null) e.style.color = e.hierarchy.parent.style.color;
         }
 
         /// Hover set from outside: a hairline that lights when its wider hit area is hovered.
@@ -141,12 +145,22 @@ namespace Facet
                                                ?? (live && s.Hover ? k.HoverBg : null) ?? s.Bg ?? k.Bg);
             if (s.Look != null || s.Fg != null)
                 e.style.color = C(t, (s.Selected ? k.SelectedText : null) ?? (live && s.Hover ? k.HoverText : null) ?? s.Fg ?? k.Text);
+            if (!Fonts.FontsInherit) HandDown(e);
             if (s.Tint != null) e.style.unityBackgroundImageTintColor = C(t, s.Tint);
             if (s.Look != null || s.Border != null)
             {
                 var c = C(t, (s.Focus ? k.FocusBorder : null) ?? (s.Selected ? k.SelectedBorder : null) ?? s.Border ?? k.Border);
                 e.style.borderLeftColor = c; e.style.borderRightColor = c;
                 e.style.borderTopColor = c; e.style.borderBottomColor = c;
+            }
+        }
+
+        private static void HandDown(VisualElement e)
+        {
+            for (int i = 0; i < e.hierarchy.childCount; i++)
+            {
+                var s = Data.Find<State>(e.hierarchy[i]);
+                if (s != null && s.FromParent) e.hierarchy[i].style.color = e.style.color;
             }
         }
 
