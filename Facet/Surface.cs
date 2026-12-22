@@ -322,6 +322,7 @@ namespace Facet
             DropFocus();
             if (_visible) { _visible = false; if (Layer != Layer.Hud) Ui.OpenWindows--; RaiseHidden(); }
             if (_go != null) UnityEngine.Object.Destroy(_go);
+            UnityEngine.Object.Destroy(settings.themeStyleSheet);
             UnityEngine.Object.Destroy(settings);
             _go = null; Root = null;
         }
