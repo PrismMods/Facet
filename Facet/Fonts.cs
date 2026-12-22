@@ -174,9 +174,18 @@ namespace Facet
             _textSettings.name = "FacetPanelTextSettings";
             _textSettings.defaultFontAsset = preferred ?? Regular(h);
             _textSettings.fallbackFontAssets = new List<FontAsset>();
+            WrapKoreanAtSpaces(_textSettings);
             L("Surface: panel text settings, default font "
                    + (_textSettings.defaultFontAsset != null ? _textSettings.defaultFontAsset.name : "NONE"));
             return _textSettings;
+        }
+
+        // Korean wraps between any two syllables by default, splitting words; the modern rule wraps it at spaces.
+        // By name: Unity 2022 may not have it, and there the old wrapping stays.
+        private static void WrapKoreanAtSpaces(PanelTextSettings settings)
+        {
+            var rules = settings.GetType().GetProperty("lineBreakingRules")?.GetValue(settings, null);
+            rules?.GetType().GetProperty("useModernHangulLineBreakingRules")?.SetValue(rules, true, null);
         }
 
         /* Before Unity 6 (a Unity 2022 game) a font set on an element does not reach its
