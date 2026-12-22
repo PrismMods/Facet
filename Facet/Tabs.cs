@@ -130,6 +130,7 @@ namespace Facet
             t.Selected = sel;
             t.Paint();
             if (sel >= 0) t.Show(sel);
+            if (t._nav != null) t._nav.Pin(t._bar);   // last: the rows' indexes count this one where it was made
             return t;
         }
 

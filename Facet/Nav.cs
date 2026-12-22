@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -106,6 +107,7 @@ namespace Facet
             var shownFilter = _filter;
             Words.OnRelabel(title, () => title.text = Words.OwnF("Results for \u201c{0}\u201d", Host.For(title), shownFilter));   // follows a language switch
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            title.style.paddingLeft = sz.Line + sz.Pad;   // where the rows' text starts: a card row's, inside its border
 
             _content.Clear();
             var hits = EnsureIndex().Find(_filter);
@@ -116,7 +118,8 @@ namespace Facet
                 var h = hit;
                 var row = Ui.Row(_content);
                 row.style.minHeight = sz.RowHeight + 2f;
-                row.style.paddingLeft = 8f;
+                row.style.paddingLeft = row.style.paddingRight = sz.Line + sz.Pad;
+                row.style.marginBottom = sz.Line;
                 row.pickingMode = PickingMode.Position;
                 Ui.SetRadius(row, sz.Radius);
 
@@ -152,7 +155,7 @@ namespace Facet
             Go(page);
             var landed = page;
             if (hit.Tab != null)
-                foreach (var e in _content.Query<VisualElement>().ToList())
+                foreach (var e in _crumbs.Query<VisualElement>().ToList().Concat(_content.Query<VisualElement>().ToList()))
                 {
                     var r = Data.Find<Tabs.Ref>(e);
                     var tab = r == null ? null : r.Tabs.Reveal(hit.Tab);
@@ -783,7 +786,7 @@ namespace Facet
             Events.On<MouseLeaveEvent>(row, _ => Paint.Tint(image, rest));
         }
 
-        // Titles live in the rail; _crumbs stays for search's results heading (see where it is built).
+        // Titles live in the rail; _crumbs stays for search's results heading and a page's pinned tab row.
         private void RebuildCrumbs()
         {
             _crumbs.Clear();
@@ -791,9 +794,20 @@ namespace Facet
             _crumbs.style.paddingBottom = 0f;
         }
 
+        /// Keep a page's own tab row in view: one that heads the page moves over the scroller, where the search title goes.
+        internal void Pin(VisualElement bar)
+        {
+            if (bar.parent != _content || _content.IndexOf(bar) != 0) return;
+            _crumbs.Clear();
+            _crumbs.Add(bar);
+            bar.style.flexGrow = 1f;
+            bar.style.flexShrink = 1f;
+        }
+
         private void RebuildContent()
         {
             _content.Clear();
+            RebuildCrumbs();   // a tab row pinned there goes with its page
 
             Action<VisualElement> build;
             string what;
