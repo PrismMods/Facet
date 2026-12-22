@@ -86,6 +86,14 @@ namespace Facet
             _editor.style.marginTop = 14f;
 
             if (_stops.Count > 0) _selected = _stops[0];
+            // The texture lives only while the strip is on a panel: a page is also built off screen (the
+            // search index) and built again later, and nothing else would free it.
+            Events.On<AttachToPanelEvent>(_strip, _ => Bake());
+            Events.On<DetachFromPanelEvent>(_strip, _ =>
+            {
+                if (_tex != null) UnityEngine.Object.Destroy(_tex);
+                _tex = null;
+            });
             Rebuild();
         }
 
@@ -120,6 +128,7 @@ namespace Facet
 
         private void Bake()
         {
+            if (_strip.panel == null) return;
             if (_tex == null)
             {
                 _tex = new Texture2D(TexWidth, 1, TextureFormat.RGBA32, false)
