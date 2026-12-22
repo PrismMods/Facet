@@ -229,7 +229,7 @@ namespace Facet
                     if (BlocksGameInput) Input.HoldThisFrame();
                     RaiseHidden();
                 }
-                else Raise(Shown, "Surface.Shown");
+                else { Fonts.HandDown(Root); Raise(Shown, "Surface.Shown"); }
             }
         }
 

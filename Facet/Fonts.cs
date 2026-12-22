@@ -62,7 +62,13 @@ namespace Facet
         {
             if (FontsInherit || Data.Find<Handed>(root) != null) return;
             Data.Get<Handed>(root);
-            root.schedule.Execute(() => HandDownFonts(root, default(StyleFontDefinition))).Every(200);
+            // Hidden surfaces wait: Surface hands down as it shows one.
+            root.schedule.Execute(() => { if (Ui.Shown(root)) HandDown(root); }).Every(200);
+        }
+
+        internal static void HandDown(VisualElement root)
+        {
+            if (!FontsInherit && root != null) HandDownFonts(root, default(StyleFontDefinition));
         }
 
         /* Korean, Chinese and Japanese are not in the Latin face (macOS's Arial has none): a host in one of
