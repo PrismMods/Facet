@@ -194,6 +194,13 @@ namespace Facet
             Action set = () => ph.SetValue(f.textEdition, own ? Words.TOrOwn(key, host) : Words.T(key, host), null);
             set();
             Words.OnRelabel(f, set);
+            // Dimmer than typed text. Polled too: a value set without notify raises no change.
+            var shown = f.Q<TextElement>(className: "unity-text-element--inner-input-field-component");
+            if (shown == null) return;
+            Action dim = () => shown.style.opacity = string.IsNullOrEmpty(f.value) ? 0.65f : 1f;
+            dim();
+            Events.On<ChangeEvent<string>>(f, _ => dim());
+            Ui.Every(f, 100, dim);
         }
 
         /* A bare glyph button at title size, lit on hover: the window header's ↶ ↷ and a toolbar's Glyph. These

@@ -78,12 +78,14 @@ namespace Facet
                 _add.name = Root.name + "-add";
                 _add.style.minHeight = ThumbHeight() + _sz.ListRowHeight;
                 _add.style.justifyContent = Justify.Center;
+                Paint.Look(_add, Theme.For(Root).Looks.Button);   // a box of its own: a bare label does not read as a card to click
                 var line = Ui.Row(_add);
                 line.style.justifyContent = Justify.Center;
                 line.pickingMode = PickingMode.Ignore;
                 Text(line, "＋", "-add-plus", _sz.Body, Role.TextMuted).style.marginRight = _sz.Gap / 2f;
                 var text = Text(line, "", "-add-text", _sz.Body, Role.TextMuted);
                 Words.Label(text, o.AddLabel ?? "");   // the consumer's word: its host translates and relabels it
+                text.style.whiteSpace = WhiteSpace.Normal;   // a long one takes a second line
                 // A click: the press and its release both on the add card.
                 Events.On<PointerDownEvent>(_add, e =>
                 {

@@ -93,11 +93,12 @@ namespace Facet
 
             if (_d != null && _d.HasDefault)
             {
-                // Before the label, in the flow: a changed row reads as changed from its left edge.
+                // Before the label: a changed row reads as changed from its left edge.
                 _dot = new VisualElement { name = "changed", pickingMode = PickingMode.Ignore };
                 _dot.style.width = 6f;
                 _dot.style.height = 6f;
                 _dot.style.marginRight = 4f;
+                _dot.style.marginLeft = -10f;   // hangs in the row's padding: the label stays put when it shows
                 _dot.style.flexShrink = 0f;
                 Ui.SetRadius(_dot, Theme.For(Root).Sizes.Radius);
                 Paint.Bg(_dot, Role.Accent);
