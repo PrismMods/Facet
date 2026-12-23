@@ -220,7 +220,7 @@ namespace Facet
             }
 
             var sel = _selected;
-            new ColourPicker(_editor, "Stop colour", sel.Colour, _hasAlpha, c =>
+            new ColourPicker(_editor, "Stop color", sel.Colour, _hasAlpha, c =>
             {
                 sel.Colour = c;
                 Bake();
