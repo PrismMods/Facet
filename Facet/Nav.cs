@@ -112,7 +112,14 @@ namespace Facet
             _content.Clear();
             _firstRow = null; _firstHit = null;
             var hits = EnsureIndex().Find(_filter);
-            if (hits.Count == 0) { Ui.Muted(_content, "Nothing matches.", true); return; }
+            if (hits.Count == 0)
+            {
+                // Under the heading's first letter, and with what to try next.
+                var none = Ui.Muted(_content, "Nothing matches.", true);
+                var hint = Ui.Muted(_content, "Try a shorter word.", true);
+                none.style.paddingLeft = hint.style.paddingLeft = sz.Line + sz.Pad;
+                return;
+            }
 
             var hitLook = rowLook.Copy(); hitLook.FocusBorder = Role.Focus;
             foreach (var hit in hits)

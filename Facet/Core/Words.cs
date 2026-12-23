@@ -71,6 +71,7 @@ namespace Facet
         private static readonly Dictionary<string, string> Korean = new Dictionary<string, string>
         {
             { "Nothing matches.", "일치하는 항목이 없습니다." },
+            { "Try a shorter word.", "더 짧은 단어로 검색해 보십시오." },
             { "Search", "검색" },
             { "Results for \u201c{0}\u201d", "\u201c{0}\u201d 검색 결과" },
             { "{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.", "{0}: 이 페이지를 만들지 못했습니다. 메뉴의 나머지는 그대로 쓸 수 있으며, 모드의 로그를 개발자에게 보내십시오." },
