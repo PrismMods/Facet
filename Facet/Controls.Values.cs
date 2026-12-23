@@ -856,12 +856,14 @@ namespace Facet
            items the typing began on. */
         private static void OnTyped<T>(TextField f, Control<T> c, Func<string, bool> commit, Action restore)
         {
+            string had = null;   // what the field showed when the typing began: left as it was, it is not bad text
             Action apply = () =>
             {
-                commit(f.value);
+                // Bad text is refused, and seen to be: the field flashes as the shown value comes back.
+                if (!commit(f.value) && f.value != had) Paint.Flash(f, Role.Danger, 900);
                 if (restore != null) restore();   // bad text goes back; good text shows the way the row formats it
             };
-            Events.On<FocusInEvent>(f, _ => c.Pin(true));
+            Events.On<FocusInEvent>(f, _ => { had = f.value; c.Pin(true); });
             Events.On<FocusOutEvent>(f, _ => { try { apply(); } finally { c.Pin(false); } });
             Events.On<KeyDownEvent>(f, e =>
             {
