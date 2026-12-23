@@ -261,18 +261,26 @@ namespace Facet
                 if (!EqualityComparer<T>.Default.Equals(Value, _d.Default)) Set(_d.Default);
                 e.StopPropagation();
             }
-            else if (e.button == 1 && (_o.ContextMenuItems != null || (_o.ContextMenu != null && _o.ContextMenu.Count > 0)))
+            else if (e.button == 1)
             {
-                IList<MenuItem> items;
+                bool own = _o.ContextMenuItems != null || (_o.ContextMenu != null && _o.ContextMenu.Count > 0);
+                IList<MenuItem> items = null;
                 if (_o.ContextMenuItems != null) items = Safe.Get(_host, "ContextMenuItems '" + _name + "'", _o.ContextMenuItems, null);
-                else
+                else if (own)
                 {
                     var l = new List<MenuItem>();
                     foreach (var kv in _o.ContextMenu) l.Add(new MenuItem { Text = kv.Key, Run = kv.Value });
                     items = l;
                 }
+                // What a middle click does, where it can be found: a row away from its Default offers the way back.
+                if (_d != null && _d.HasDefault && !EqualityComparer<T>.Default.Equals(Value, _d.Default))
+                {
+                    var l = items == null ? new List<MenuItem>() : new List<MenuItem>(items);
+                    l.Add(new MenuItem { TextOf = () => Words.Own("Reset to default", _host), Run = () => Set(_d.Default) });
+                    items = l;
+                }
                 if (items != null && items.Count > 0) Popup.Context(Root, e.localPosition, items);
-                e.StopPropagation();
+                if (own || items != null) e.StopPropagation();
             }
         }
 
