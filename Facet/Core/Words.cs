@@ -73,7 +73,7 @@ namespace Facet
             { "Nothing matches.", "일치하는 항목이 없습니다." },
             { "Search", "검색" },
             { "Results for \u201c{0}\u201d", "\u201c{0}\u201d 검색 결과" },
-            { "{0}: this page failed to build — see the log.", "{0}: 이 페이지를 만들지 못했습니다 — 로그를 확인하십시오." },
+            { "{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.", "{0}: 이 페이지를 만들지 못했습니다. 메뉴의 나머지는 그대로 쓸 수 있으며, 모드의 로그를 개발자에게 보내십시오." },
             { "Run", "실행" },
             { "Undo", "실행 취소" },
             { "Redo", "다시 실행" },

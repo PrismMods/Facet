@@ -909,7 +909,7 @@ namespace Facet
         internal static void FailedCard(VisualElement parent, string owner)
         {
             var card = Ui.Muted(parent, "");
-            Action say = () => card.text = Words.OwnF("{0}: this page failed to build — see the log.", Host.For(card), owner);
+            Action say = () => card.text = Words.OwnF("{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.", Host.For(card), owner);
             say();
             Words.OnRelabel(card, say);
         }
