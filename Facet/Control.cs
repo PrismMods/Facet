@@ -94,7 +94,14 @@ namespace Facet
             if (_d != null && _d.HasDefault)
             {
                 // Before the label: a changed row reads as changed from its left edge.
-                _dot = new VisualElement { name = "changed", pickingMode = PickingMode.Ignore };
+                // The dot is the way back too: a click on it, or Enter while it has the focus, sets the Default, and its tip
+                // says so. (A middle click on the row and its right-click menu do the same.)
+                _dot = new VisualElement { name = "changed", focusable = true };
+                Words.Tip(_dot, "Reset to default", true);
+                Action back = () => { if (!EqualityComparer<T>.Default.Equals(Value, _d.Default)) Set(_d.Default); };
+                Events.On<PointerDownEvent>(_dot, e => { if (e.button == 0) e.StopPropagation(); });
+                Events.On<PointerUpEvent>(_dot, e => { if (e.button == 0) { back(); e.StopPropagation(); } });
+                Events.On<NavigationSubmitEvent>(_dot, e => { back(); e.StopPropagation(); });
                 _dot.style.width = 6f;
                 _dot.style.height = 6f;
                 _dot.style.marginRight = 4f;

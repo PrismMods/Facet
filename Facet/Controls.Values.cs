@@ -193,6 +193,7 @@ namespace Facet
                 if (v != c.Value || c.Mixed) c.Set(v);
                 return true;
             }, () => show(c.Value, c.Mixed));
+            RangeTip(field, o.Min, o.Max);
             return c;
         }
 
@@ -788,6 +789,7 @@ namespace Facet
                 if (v != c.Value || c.Mixed) c.Set(v);
                 return true;
             }, () => show(c.Value, c.Mixed));
+            RangeTip(field, min, max);
             if (o.Scrub && !withTrack)
             {
                 var noted = Data.Find<Noting>(right.parent);
@@ -869,6 +871,14 @@ namespace Facet
             {
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) apply();
             });
+        }
+
+        // What a number field takes, as its tip: a refused number flashes the field, and this says what it wanted.
+        // ponytail: made once, in the language of the build; a language switch shows on the next page build.
+        private static void RangeTip(TextField f, float min, float max)
+        {
+            if (f == null || float.IsInfinity(min) || float.IsInfinity(max) || min >= max) return;
+            f.tooltip = Words.OwnF("A number from {0} to {1}", Host.For(f), min.ToString("0.###", CultureInfo.CurrentCulture), max.ToString("0.###", CultureInfo.CurrentCulture));
         }
 
         private sealed class Dragging { public bool On; }

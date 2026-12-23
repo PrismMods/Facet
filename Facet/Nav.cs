@@ -743,6 +743,7 @@ namespace Facet
             Paint.Look(bar, k.Indicator);
             Paint.Select(bar, selected);
             if (!string.IsNullOrEmpty(item.Tooltip)) row.tooltip = item.Tooltip;
+            else if (_compact) Words.Tip(row, item.Title);   // folded to its icons, an entry's name is its tip
 
             if (item.IsBranch)
             {

@@ -90,6 +90,7 @@ namespace Facet
             { "Remove stop", "스톱 제거" },
             { "unavailable, see the log", "사용할 수 없음 — 로그를 확인하십시오" },
             { "Reset to default", "기본값으로 되돌리기" },
+            { "A number from {0} to {1}", "{0}에서 {1} 사이의 숫자" },
             { "Advanced", "고급" },
             { "Collapse sidebar", "사이드바 접기" },
             { "Expand sidebar", "사이드바 펼치기" },
