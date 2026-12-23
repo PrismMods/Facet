@@ -110,9 +110,11 @@ namespace Facet
             title.style.paddingLeft = sz.Line + sz.Pad;   // where the rows' text starts: a card row's, inside its border
 
             _content.Clear();
+            _firstRow = null; _firstHit = null;
             var hits = EnsureIndex().Find(_filter);
             if (hits.Count == 0) { Ui.Muted(_content, "Nothing matches.", true); return; }
 
+            var hitLook = rowLook.Copy(); hitLook.FocusBorder = Role.Focus;
             foreach (var hit in hits)
             {
                 var h = hit;
@@ -137,9 +139,31 @@ namespace Facet
                 var where = Ui.Text(row, at, sz.Small, Role.TextMuted, true);
                 where.pickingMode = PickingMode.Ignore;
 
-                Paint.Look(row, rowLook);
+                Paint.Look(row, hitLook);
+                Ui.SetBorderWidth(row, sz.Line);   // clear until the row has the keyboard's focus
                 Events.On<ClickEvent>(row, _ => GoTo(h));
+                // From the keyboard: the arrows walk the rows and Enter opens the one with the focus.
+                row.focusable = true;
+                Events.On<NavigationSubmitEvent>(row, e => { GoTo(h); e.StopPropagation(); });
+                if (_firstRow == null) { _firstRow = row; _firstHit = h; }
             }
+        }
+
+        private VisualElement _firstRow;
+        private SearchIndex.Hit _firstHit;
+
+        /// Wires the search field's keys to the results it fills: Down moves into them, Enter opens the first.
+        public void SearchKeys(TextField field)
+        {
+            if (field == null) return;
+            field.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (_filter.Length == 0 || _firstRow == null || _firstRow.panel == null) return;
+                if (e.keyCode == KeyCode.DownArrow) _firstRow.Focus();
+                else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) GoTo(_firstHit);
+                else return;
+                e.StopPropagation();
+            }, TrickleDown.TrickleDown);
         }
 
         /* Open the page a hit lives on, select its tab in every tab row there that has it, and bring
@@ -752,7 +776,13 @@ namespace Facet
             label.style.flexGrow = 1f;
             label.pickingMode = PickingMode.Ignore;
 
-            Events.On<ClickEvent>(row, _ =>
+            // From the keyboard too: Tab and the arrows reach an entry, Enter or Space opens it, and the entry built in its
+            // place (the rail is built again on every pick) takes the focus back.
+            row.focusable = true;
+            Ui.SetBorderWidth(row, sz.Line);   // clear until the entry has the keyboard's focus
+            row.style.paddingLeft = ItemInset + depth * 12f - sz.Line;
+            if (_refocus == item) { _refocus = null; row.schedule.Execute(row.Focus); }
+            Action pick = () =>
             {
                 if (item.IsBranch)
                 {
@@ -770,10 +800,20 @@ namespace Facet
                     RebuildRail();
                 }
                 else Go(item);
+            };
+            Events.On<ClickEvent>(row, _ => pick());
+            Events.On<NavigationSubmitEvent>(row, e =>
+            {
+                _refocus = item;
+                pick();
+                _refocus = null;
+                e.StopPropagation();
             });
 
             if (open) foreach (var c in item.Children) AddRailItem(c, depth + 1, sz, k);
         }
+
+        private NavItem _refocus;
 
         // Tinted as the row's title: the rail look's text, lit while `row` is hovered unless it is the open entry.
         private static void TintAsTitle(VisualElement row, VisualElement image, Look rk, bool selected)
