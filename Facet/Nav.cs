@@ -885,9 +885,18 @@ namespace Facet
                 var back = Ui.Row(_content);
                 back.style.minHeight = sz.NavRowHeight;
                 back.pickingMode = PickingMode.Position;
-                var arrow = Ui.Text(back, "\u2039  " + home, sz.Body, Role.Accent);
+                // The name as the rail and the row show it: this text is put together, so no key translates it.
+                var arrow = Ui.Text(back, "\u2039  " + Words.T(home, Host.For(_content)), sz.Body, Role.Accent, own: true);
                 arrow.pickingMode = PickingMode.Ignore;
                 Events.On<ClickEvent>(back, _ => Pop());
+                // From the keyboard: a stop of its own, Enter or Space goes back, and the row that opened this page has the
+                // focus again. A page opened by keys starts with the focus here, or it is on nothing once its row is gone.
+                Controls.Ring(back);
+                back.style.alignSelf = Align.FlexStart;
+                back.style.paddingRight = sz.Pad;   // the ring clears the name
+                Ui.SetRadius(back, sz.Radius);
+                Events.On<NavigationSubmitEvent>(back, e => { _keys = true; Pop(); e.StopPropagation(); });
+                if (_keys) { _keys = false; back.schedule.Execute(back.Focus); }
 
                 var heading = Ui.Text(_content, what, sz.Title);
                 heading.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -970,20 +979,56 @@ namespace Facet
             finally { Active = was; _tab = wasTab; }
         }
 
-        public void Push(string title, Action<VisualElement> build)
+        public void Push(string title, Action<VisualElement> build) => Push(title, build, -1);
+
+        private void Push(string title, Action<VisualElement> build, int opener)
         {
             if (build == null) return;
+            while (_openers.Count > _stack.Count) _openers.RemoveAt(_openers.Count - 1);   // the stack was cleared by a page change
             _stack.Add(new KeyValuePair<string, Action<VisualElement>>(title, build));
+            _openers.Add(opener);
             RebuildContent();
             Slide(1f);
+        }
+
+        // Which of the page's opening rows led to each pushed page (-1: unknown), and whether the keyboard did the
+        // last push or pop: the focus follows only then.
+        private readonly List<int> _openers = new List<int>();
+        private bool _keys;
+
+        /// A push by Enter or Space on `row`: the pushed page's back link takes the focus, and going back returns it to the row.
+        internal void PushFromKeys(string title, Action<VisualElement> build, VisualElement row)
+        {
+            _keys = true;
+            Push(title, build, _content.Query(className: Controls.OpensClass).ToList().IndexOf(row));
+            _keys = false;
         }
 
         public void Pop()
         {
             if (_stack.Count == 0) return;
+            bool keys = _keys;
+            _keys = false;
             _stack.RemoveAt(_stack.Count - 1);
+            int opener = _openers.Count > _stack.Count ? _openers[_stack.Count] : -1;
+            while (_openers.Count > _stack.Count) _openers.RemoveAt(_openers.Count - 1);
             RebuildContent();
             Slide(-1f);
+            if (!keys || opener < 0) return;
+            var rows = _content.Query(className: Controls.OpensClass).ToList();
+            if (opener < rows.Count) rows[opener].schedule.Execute(rows[opener].Focus);
+        }
+
+        /// Leaves the page a row opened, when one is open. False on a rail page: nothing to go back to.
+        public bool Back()
+        {
+            if (_stack.Count == 0) return false;
+            // With the focus somewhere (the back link, a row) the key came from a keyboard user: the row that opened the
+            // page takes the focus back. A pointer user has none, and gets no ring.
+            var panel = _content.panel;
+            _keys = panel != null && panel.focusController.focusedElement != null;
+            Pop();
+            return true;
         }
 
         // A drill-down page comes in from the right, the page gone back to from the left. The scroll view moves: its

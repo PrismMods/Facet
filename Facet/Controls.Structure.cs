@@ -336,7 +336,36 @@ namespace Facet
                 if (nav != null) nav.Push(label, build);
                 else Host.For(row).Log("SubPage '" + label + "': no Nav was building this page");
             });
+            Opens(row, () => { if (nav != null) nav.PushFromKeys(label, build, row); });
             return host;
+        }
+
+        /// The class on a row that opens a page: Nav finds the row to give the focus back to by it.
+        internal const string OpensClass = "facet-opens";
+
+        /* A row that opens a page is a keyboard stop: Tab and the arrows reach it, Enter or Space opens the page.
+           Its ring is a child of its own, because the row's borders are its card's rules. */
+        private static void Opens(VisualElement row, Action open)
+        {
+            var sz = Theme.For(row).Sizes;
+            row.focusable = true;
+            row.AddToClassList(OpensClass);
+            var ring = new VisualElement { name = "ring", pickingMode = PickingMode.Ignore };
+            ring.style.position = Position.Absolute;
+            ring.style.left = ring.style.top = ring.style.right = ring.style.bottom = 0f;
+            Ui.SetBorderWidth(ring, sz.Line);
+            Ui.SetRadius(ring, sz.Radius);
+            ring.style.display = DisplayStyle.None;
+            Paint.Border(ring, Role.Focus);
+            row.Insert(0, ring);   // first, not last: the last child is the arrow slot
+            Events.On<FocusEvent>(row, _ => ring.style.display = DisplayStyle.Flex);
+            Events.On<BlurEvent>(row, _ => ring.style.display = DisplayStyle.None);
+            Events.On<NavigationSubmitEvent>(row, e =>
+            {
+                if (e.target != row) return;   // the row's own switch answers for itself
+                open();
+                e.StopPropagation();
+            });
         }
 
         /* A switch AND a page behind it, on one row. The arrow marks the row as having more behind
@@ -356,6 +385,7 @@ namespace Facet
                 // The switch stops its own clicks; anything else on the row opens the page.
                 if (nav != null && build != null) nav.Push(label, build);
             });
+            Opens(row, () => { if (nav != null && build != null) nav.PushFromKeys(label, build, row); });
             return c;
         }
 
