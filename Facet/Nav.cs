@@ -163,7 +163,7 @@ namespace Facet
         public void SearchKeys(TextField field)
         {
             if (field == null) return;
-            field.RegisterCallback<KeyDownEvent>(e =>
+            Events.On<KeyDownEvent>(field, e =>
             {
                 if (_filter.Length == 0 || _firstRow == null || _firstRow.panel == null) return;
                 if (e.keyCode == KeyCode.DownArrow) _firstRow.Focus();
