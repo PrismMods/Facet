@@ -743,7 +743,13 @@ namespace Facet
             Paint.Look(bar, k.Indicator);
             Paint.Select(bar, selected);
             if (!string.IsNullOrEmpty(item.Tooltip)) row.tooltip = item.Tooltip;
-            else if (_compact) Words.Tip(row, item.Title);   // folded to its icons, an entry's name is its tip
+            else
+            {
+                // Folded to its icons, an entry's name is its tip (the rail folds without a rebuild). Made on first approach.
+                Action tip = () => { if (string.IsNullOrEmpty(row.tooltip)) Words.Tip(row, item.Title); };
+                Events.On<MouseEnterEvent>(row, _ => tip());
+                Events.On<FocusInEvent>(row, _ => tip());
+            }
 
             if (item.IsBranch)
             {

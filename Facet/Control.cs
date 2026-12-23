@@ -94,14 +94,8 @@ namespace Facet
             if (_d != null && _d.HasDefault)
             {
                 // Before the label: a changed row reads as changed from its left edge.
-                // The dot is the way back too: a click on it, or Enter while it has the focus, sets the Default, and its tip
-                // says so. (A middle click on the row and its right-click menu do the same.)
-                _dot = new VisualElement { name = "changed", focusable = true };
-                Words.Tip(_dot, "Reset to default", true);
-                Action back = () => { if (!EqualityComparer<T>.Default.Equals(Value, _d.Default)) Set(_d.Default); };
-                Events.On<PointerDownEvent>(_dot, e => { if (e.button == 0) e.StopPropagation(); });
-                Events.On<PointerUpEvent>(_dot, e => { if (e.button == 0) { back(); e.StopPropagation(); } });
-                Events.On<NavigationSubmitEvent>(_dot, e => { back(); e.StopPropagation(); });
+                // The dot is the way back too (WireDot), once it first shows: a page of rows at their defaults wires none.
+                _dot = new VisualElement { name = "changed" };
                 _dot.style.width = 6f;
                 _dot.style.height = 6f;
                 _dot.style.marginRight = 4f;
@@ -207,7 +201,11 @@ namespace Facet
             else if (_show != null) _show(v);
             if (OnShown != null) OnShown(v);
             if (_dot != null)
-                _dot.style.display = EqualityComparer<T>.Default.Equals(v, _d.Default) ? DisplayStyle.None : DisplayStyle.Flex;
+            {
+                bool changed = !EqualityComparer<T>.Default.Equals(v, _d.Default);
+                if (changed && !_dotWired) WireDot();
+                _dot.style.display = changed ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         private void Raise(Action<T> handler, string what)
@@ -258,6 +256,23 @@ namespace Facet
             Unavailable = true;
             Paint.Enable(Root, false);
             Words.Tip(Root, "unavailable, see the log", true);
+        }
+
+        private bool _dotWired;
+
+        // A click on the dot, or Enter while it has the focus, sets the Default, and its tip says so. (A middle click on the
+        // row and its right-click menu do the same.) The tip is made when the pointer or the focus first comes to it.
+        private void WireDot()
+        {
+            _dotWired = true;
+            _dot.focusable = true;
+            Action tip = () => { if (string.IsNullOrEmpty(_dot.tooltip)) Words.Tip(_dot, "Reset to default", true); };
+            Action back = () => { if (!EqualityComparer<T>.Default.Equals(Value, _d.Default)) Set(_d.Default); };
+            Events.On<MouseEnterEvent>(_dot, _ => tip());
+            Events.On<FocusInEvent>(_dot, _ => tip());
+            Events.On<PointerDownEvent>(_dot, e => { if (e.button == 0) e.StopPropagation(); });
+            Events.On<PointerUpEvent>(_dot, e => { if (e.button == 0) { back(); e.StopPropagation(); } });
+            Events.On<NavigationSubmitEvent>(_dot, e => { back(); e.StopPropagation(); });
         }
 
         private void OnPointerDown(PointerDownEvent e)

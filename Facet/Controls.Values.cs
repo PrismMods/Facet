@@ -189,7 +189,9 @@ namespace Facet
             {
                 int v;
                 if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out v)) return false;
+                int typed = v;
                 v = Math.Max(o.Min, Math.Min(o.Max, v));
+                if (v != typed) Refuse(field);
                 if (v != c.Value || c.Mixed) c.Set(v);
                 return true;
             }, () => show(c.Value, c.Mixed));
@@ -785,6 +787,7 @@ namespace Facet
             {
                 float v;
                 if (!ValueScale.TryParse(typed, CultureInfo.CurrentCulture, out v)) return false;
+                if (v < min || v > max) Refuse(field);
                 v = fit(v);
                 if (v != c.Value || c.Mixed) c.Set(v);
                 return true;
@@ -862,7 +865,7 @@ namespace Facet
             Action apply = () =>
             {
                 // Bad text is refused, and seen to be: the field flashes as the shown value comes back.
-                if (!commit(f.value) && f.value != had) Paint.Flash(f, Role.Danger, 900);
+                if (!commit(f.value) && f.value != had) { Paint.Flash(f, Role.Danger, 900); Refuse(f); }
                 if (restore != null) restore();   // bad text goes back; good text shows the way the row formats it
             };
             Events.On<FocusInEvent>(f, _ => { had = f.value; c.Pin(true); });
@@ -873,13 +876,30 @@ namespace Facet
             });
         }
 
-        // What a number field takes, as its tip: a refused number flashes the field, and this says what it wanted.
-        // ponytail: made once, in the language of the build; a language switch shows on the next page build.
+        // What a number field takes, as its tip: a refused number flashes the field, and this says what it wanted. Made when
+        // the pointer or the focus first comes to the field, or when it refuses something: a page of sliders builds none.
+        private sealed class Takes { public float Min, Max; public bool Set; }
         private static void RangeTip(TextField f, float min, float max)
         {
             if (f == null || float.IsInfinity(min) || float.IsInfinity(max) || min >= max) return;
-            f.tooltip = Words.OwnF("A number from {0} to {1}", Host.For(f), min.ToString("0.###", CultureInfo.CurrentCulture), max.ToString("0.###", CultureInfo.CurrentCulture));
+            var r = Data.Get<Takes>(f);
+            r.Min = min; r.Max = max;
+            if (r.Set) return;
+            r.Set = true;
+            Events.On<MouseEnterEvent>(f, _ => EnsureTip(f));
+            Events.On<FocusInEvent>(f, _ => EnsureTip(f));
         }
+        private static void EnsureTip(TextField f)
+        {
+            var r = Data.Get<Takes>(f);
+            if (!r.Set || !string.IsNullOrEmpty(f.tooltip)) return;
+            f.tooltip = Words.OwnF("A number from {0} to {1}", Host.For(f), r.Min.ToString("0.###", CultureInfo.CurrentCulture), r.Max.ToString("0.###", CultureInfo.CurrentCulture));
+        }
+
+        /// A number field did not take what was typed as it stood: text that is no number, or a number outside the row's
+        /// range (which the row cut to its nearest end). The field's tooltip says what it takes; a host shows it there.
+        public static event Action<TextField> Refused;
+        private static void Refuse(TextField f) { var r = Refused; if (r == null || f == null) return; EnsureTip(f); Safe.Run(Host.For(f), "Controls.Refused", () => r(f)); }
 
         private sealed class Dragging { public bool On; }
 
