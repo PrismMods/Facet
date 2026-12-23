@@ -113,6 +113,15 @@ namespace Facet
 
         /* Scrollbars. A ScrollView with no theme still scrolls — the wheel works — but nothing
            shows how far down you are, which on a log is most of the information. */
+        private static void Unfocus(Scroller bar)
+        {
+            if (bar == null) return;
+            bar.focusable = false;
+            if (bar.slider != null) bar.slider.focusable = false;
+            if (bar.lowButton != null) bar.lowButton.focusable = false;
+            if (bar.highButton != null) bar.highButton.focusable = false;
+        }
+
         public static void Scroll(ScrollView view)
         {
             if (view == null) return;
@@ -121,6 +130,10 @@ namespace Facet
             float radius = Theme.For(view).Sizes.Radius;
             Scroller(view.verticalScroller, radius);
             Scroller(view.horizontalScroller, radius);
+            // A scroll bar is no keyboard stop: Tab went to it between the rail and the page, and the wheel and the
+            // focused row's own scroll-into-view move the page.
+            Unfocus(view.verticalScroller);
+            Unfocus(view.horizontalScroller);
             /* The editor theme's stylesheet clips the viewport; a runtime panel has no theme, so
                without this, scrolled rows draw over whatever sits above the view (a window's title
                bar, its search box). */
