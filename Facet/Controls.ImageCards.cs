@@ -28,6 +28,9 @@ namespace Facet
         public float Scrim { get; set; } = 0.5f;
         /// The window around the viewport in which cards get their image; 0 = one viewport height.
         public float ImageMargin { get; set; }
+        /// A card's step in from the left, in units, while the cards stand in one column (a tree's depth): the whole card
+        /// moves, its image and its Below with it, and keeps its right edge. Asked when the items or the width change.
+        public Func<T, float> Inset { get; set; }
     }
 
     /* Responsive cards over an image the consumer hands in when it is ready. Cards follow Items by Key: new keys
@@ -176,6 +179,7 @@ namespace Facet
                 }
                 int cols = Count();
                 if (cols != Columns) { Columns = cols; moved = true; Widths(); }
+                else if (moved && _o.Inset != null) Widths();   // other items, other steps
                 if (moved) { Arrange(); Window(false); }
             }
             finally { _passing = false; }
@@ -319,11 +323,21 @@ namespace Facet
             float w = cols <= 1 || _width < 1f ? -1f : (_width - _o.Gap * (cols - 1)) / cols - 0.5f;
             for (int i = 0; i < _cards.Count; i++)
             {
-                var s = _cards[i].El.style;
-                s.width = w < 0f ? Length.Percent(100f) : new Length(w);
+                var card = _cards[i];
+                var s = card.El.style;
+                float inset = w < 0f && _o.Inset != null && card.Item != null ? Mathf.Max(0f, Guard(card, "Inset", () => _o.Inset(card.Item), 0f)) : 0f;
+                // A percentage knows nothing of a margin: an inset card is as wide as the row less its step.
+                var wide = w >= 0f ? new Length(w) : inset > 0f && _width >= 1f ? new Length(Mathf.Max(0f, _width - inset - 0.5f)) : Length.Percent(100f);
+                s.width = wide;
+                s.marginLeft = inset;
                 s.marginRight = cols > 1 && i % cols != cols - 1 ? _o.Gap : 0f;
                 s.marginBottom = _o.Gap;
-                if (_cards[i].Below != null) _cards[i].Below.style.marginBottom = _o.Gap;
+                if (card.Below != null)
+                {
+                    card.Below.style.marginBottom = _o.Gap;
+                    card.Below.style.marginLeft = inset;
+                    card.Below.style.width = w >= 0f ? Length.Percent(100f) : wide;
+                }
             }
         }
 

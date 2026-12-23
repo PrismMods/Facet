@@ -541,7 +541,7 @@ namespace Facet
             if (_built.TryGetValue(lang, out b) && !Stale(b, host)) return b.Index;
 
             var sw = Stopwatch.StartNew();
-            b = new Built { Index = new SearchIndex(host.Translate) };
+            b = new Built { Index = new SearchIndex(host.Translate, host.SearchAlias) };
             var was = SearchIndex.Building;
             SearchIndex.Building = b.Index;
             try { IndexInto(_roots, b, host); }

@@ -59,7 +59,10 @@ namespace Facet
         /// The index whose pages are being built right now; null the rest of the time.
         internal static SearchIndex Building;
 
-        public SearchIndex(Func<string, string> translate = null) { _tr = translate; }
+        private readonly Func<string, string> _alias;
+
+        /// alias: another text a key answers to (Host.SearchAlias), searched as the row's label and its context's.
+        public SearchIndex(Func<string, string> translate = null, Func<string, string> alias = null) { _tr = translate; _alias = alias; }
 
         public int Count => _all.Count;
 
@@ -101,10 +104,16 @@ namespace Facet
         private Hit Add(string key, string shown)
         {
             var h = new Hit { Label = shown, Key = key, Page = _pageName, PageRef = _page, Section = _section, Tab = _tab };
-            h.Labels = key == shown ? new[] { new Search.Text(shown) } : new[] { new Search.Text(shown), new Search.Text(key) };
+            string also = _alias == null ? null : _alias(key);
+            var labels = new List<Search.Text> { new Search.Text(shown) };
+            if (key != shown) labels.Add(new Search.Text(key));
+            if (!string.IsNullOrEmpty(also) && also != shown && also != key) labels.Add(new Search.Text(also));
+            h.Labels = labels.ToArray();
             var ctx = new List<Search.Text>();
             foreach (var c in new[] { _pageName, _section, _tab, _tr == null ? null : _tr(_pageName ?? ""), _tr == null || _section == null ? null : _tr(_section),
-                                      _tr == null || _tab == null ? null : _tr(_tab) })
+                                      _tr == null || _tab == null ? null : _tr(_tab),
+                                      _alias == null || _pageName == null ? null : _alias(_pageName), _alias == null || _section == null ? null : _alias(_section),
+                                      _alias == null || _tab == null ? null : _alias(_tab) })
                 if (!string.IsNullOrEmpty(c)) ctx.Add(new Search.Text(c));
             h.Context = ctx.ToArray();
             _all.Add(h);

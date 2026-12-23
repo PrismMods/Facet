@@ -5,6 +5,10 @@ namespace Facet {
     public sealed class HostOptions {
         public Action<string> Log;
         public Func<string, string> Translate;
+        /// Another text a key's row answers to in a search, beside what it shows and the key itself: a host whose keys are
+        /// not words (FONT_ADD) gives the row's English name, so a menu shown in another language still finds "add font".
+        /// Null, empty or the key itself: none.
+        public Func<string, string> SearchAlias;
         public Func<string> Language;
         public Func<string, string> Read;
         public Action<string, string> Write;
@@ -125,6 +129,15 @@ namespace Facet {
         }
 
         public void Log(string m) { _log(m); }
+
+        /// The host's SearchAlias for a key, or null where it gives none (or throws).
+        public string SearchAlias(string key) {
+            if (_o.SearchAlias == null || string.IsNullOrEmpty(key)) return null;
+            string t;
+            try { t = _o.SearchAlias(key); }
+            catch (Exception e) { Safe.Report(Name, "Host.SearchAlias", e, _log); t = null; }
+            return string.IsNullOrEmpty(t) || t == key ? null : t;
+        }
 
         public string Translate(string s) {
             if (_o.Translate == null) return s;
