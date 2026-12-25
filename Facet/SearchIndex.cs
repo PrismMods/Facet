@@ -63,6 +63,8 @@ namespace Facet
 
         /// alias: another text a key answers to (Host.SearchAlias), searched as the row's label and its context's.
         public SearchIndex(Func<string, string> translate = null, Func<string, string> alias = null) { _tr = translate; _alias = alias; }
+        /// As it was before 0.2.2: a mod built against that calls this one.
+        public SearchIndex(Func<string, string> translate) : this(translate, null) { }
 
         public int Count => _all.Count;
 
