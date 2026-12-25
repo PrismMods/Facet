@@ -127,7 +127,7 @@ namespace Facet
                 var h = hit;
                 var row = Ui.Row(_content);
                 row.style.minHeight = sz.RowHeight + 2f;
-                row.style.paddingLeft = row.style.paddingRight = sz.Line + sz.Pad;
+                row.style.paddingLeft = row.style.paddingRight = sz.Pad;   // and its own border: under the heading's first letter
                 row.style.marginBottom = sz.Line;
                 row.pickingMode = PickingMode.Position;
                 Ui.SetRadius(row, sz.Radius);
