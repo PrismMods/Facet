@@ -202,6 +202,9 @@ namespace Facet
                until a panel fills it — a window with nothing to search should not show one. */
             Search = Controls.SearchBox(bar, out _searchBox, out _searchClear);
             _searchBox.style.marginRight = sz.Gap;
+            // A share of the bar, not of its text: with the text's own width as its start the box moved with every letter.
+            _searchBox.style.flexBasis = 0f;
+            _searchBox.style.flexGrow = 2f;
             _searchBox.style.display = DisplayStyle.None;
 
             var spacer = Ui.Box(bar);
