@@ -104,6 +104,14 @@ theme values live in code (`Theme`).
   A drawn shape is written y down and flipped into the texture, whose rows run bottom-up: unflipped, a
   diagonal came out mirrored (the top-left corner arrow pointed top-right).
 
+- **USS `filter` (blur and the rest) does not work in the game.** The build has the name of
+  `Hidden/UIR/GaussianBlur` but not the shader (only `Internal-UIRDefault` is in `unity_builtin_extra`),
+  though it works in the editor. Stats draws its glows from a wide-padded SDF atlas (`UI/Big.cs`, `Light`).
+- **An arrow key gives the first text field the focus**, on a page that turns with the arrows too: Unity's
+  own navigation takes whatever has `tabIndex >= 0`. `tabIndex = -1` on the field and all its parts keeps
+  it out; a click still enters it, `field.Focus()` does not (focus its `TextElement`).
+- **`FontAsset.HasCharacter(c, false)` is true for a letter of a fallback** once it was drawn: the face
+  keeps it. The font it is really from is `characterLookupTable[c].textAsset`.
 - **Two CJK languages in one process share Han glyph forms.** `Fonts.ForLanguage` appends one OS CJK
   face per script to a face set's single fallback table, and Chinese, Japanese and Korean share Han
   code points, so the first-loaded file's forms win (zh then ja draws kanji in Chinese shapes; ko first
