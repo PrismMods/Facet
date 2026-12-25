@@ -457,6 +457,7 @@ namespace Facet
             Events.On<DetachFromPanelEvent>(b, _ => cancel());
             b.style.marginRight = 0f;
             b.style.minWidth = 110f;
+            b.style.unityTextAlign = TextAnchor.MiddleCenter;   // wider than most key names: centred, as every other button's text is
             c = TrackedRow(right.parent, b, parent, label, o, bind, null, (v, mixed) => Draw(b, v, mixed, chord));
             return c;
         }
