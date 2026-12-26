@@ -120,3 +120,10 @@ theme values live in code (`Theme`).
 - **PingFang is not where the font table looks on macOS 14+.** It lives under
   `/System/Library/AssetsV2/<hash>/`, not `/System/Library/Fonts/PingFang.ttc`, so zh falls through to
   Hiragino Sans GB there (verified on macOS 15).
+- **Margins, paddings and borders are laid out in whole device pixels; a width is not.** On a panel
+  scaled 4/3 (2560x1440 against the 1920x1080 reference) `resolvedStyle` gives 8.25 for a margin of 8
+  and 0.75 for a border of 1, while a width of 136.55 stays 136.55 for wrapping and only its edges snap
+  (136.5 or 137.25). Arithmetic on the nominal `Sizes` is short by that much per item: a five-column
+  tile grid wrapped its fifth tile until `Controls.Tiles` took the gap from the first tile's
+  `resolvedStyle.marginRight`. Read sizes back from `resolvedStyle`. At scale 1 nothing shows, so a
+  layout check has to run at a fractional scale too (verified in game 2026-12-26, gallery Tiles page).
