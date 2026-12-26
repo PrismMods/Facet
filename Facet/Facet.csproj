@@ -5,6 +5,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <RootNamespace>Facet</RootNamespace>
+    <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap> <!-- keeps the build machine's folders out of the DLL -->
     <AssemblyName>Facet.$([System.Version]::Parse($(Version)).ToString(2))</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
