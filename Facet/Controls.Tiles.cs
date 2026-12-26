@@ -112,8 +112,12 @@ namespace Facet
             if (Carded(grid, sz)) grid.style.paddingTop = gap;
             Events.On<GeometryChangedEvent>(grid, e =>
             {
+                // The gap as laid out: whole device pixels, so 8 is 8.25 on a panel scaled 4/3 (2560x1440), and five of
+                // the nominal 8 came out too short for the fifth tile to stay on the line.
+                float laid = grid.childCount > 0 ? grid[0].resolvedStyle.marginRight : gap;
+                if (float.IsNaN(laid) || laid <= 0f) laid = gap;
                 // 1 px slack: contentRect is pixel-snapped, up to half a device pixel wider than Yoga wraps against.
-                float w = Mathf.Floor((grid.contentRect.width - cols * gap - 1f) / cols * 100f) / 100f;
+                float w = Mathf.Floor((grid.contentRect.width - cols * laid - 1f) / cols * 100f) / 100f;
                 if (float.IsNaN(w) || w <= 0f) return;
                 Data.Get<GridWidth>(grid).W = w;
                 for (int i = 0; i < grid.childCount; i++) grid[i].style.width = w;
