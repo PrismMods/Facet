@@ -45,7 +45,7 @@ namespace Facet.Mod
                 Func<VisualElement> body = () => w.Body.Q("cr-body");
                 Func<List<Label>> titles = () => rail.Query<Label>().ToList().FindAll(l => l.name != "rail-glyph");
                 var entry = rail.Q("One-icon")?.parent;
-                float compactW = (entry == null ? 0f : Px(entry.style.paddingLeft)) * 2f + sz.Icon;
+                float compactW = (entry == null ? 0f : Px(entry.style.paddingLeft) + entry.style.borderLeftWidth.value) * 2f + sz.Icon;   // the focus border counts
                 var ms = new double[1];
                 Check(Mathf.Abs(railScroll.worldBound.width - 180f) < 1f && !nav.Compact, "a new Nav's rail is its full width", railScroll.worldBound.width.ToString());
                 Check(rail.Q("rail-button") == null, "it draws no collapse button unless asked");
@@ -354,7 +354,7 @@ namespace Facet.Mod
                 var rs = w.Q<ScrollView>(); var rail = rs.contentContainer;
                 Check(rail.Q("rail-button") != null && rail.IndexOf(rail.Q("rail-button")) == 0 && s.Root.Q("sidebar-toggle") == null, "a Nav outside a Window keeps its rail-button at the top of the rail");
                 var ic = rail.Q("Closed-icon");
-                float strip = (ic == null ? 0f : Px(ic.parent.style.paddingLeft)) * 2f + Theme.For(rail).Sizes.Icon;
+                float strip = (ic == null ? 0f : Px(ic.parent.style.paddingLeft) + ic.parent.style.borderLeftWidth.value) * 2f + Theme.For(rail).Sizes.Icon;
                 Func<VisualElement> glyph = () => rail.Q("rail-button")?.Q("rail-glyph");
                 Color rest = ic == null ? Color.clear : InkColour(ic);
                 if (ic != null) { MoveTo(s.Root, ic.parent.worldBound.center); yield return null; }

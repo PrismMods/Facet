@@ -221,7 +221,8 @@ namespace Facet.Mod
                 Check(w.Root.Q("size-input").style.borderLeftWidth.value == 2f, "B: the slider's focus ring is B's Line wide",
                     w.Root.Q("size-input").style.borderLeftWidth.value.ToString());
                 var thumb = w.Body.Q<ScrollView>().verticalScroller.slider.Q(className: "unity-base-slider__dragger");
-                Check(thumb != null && Px(thumb.style.borderTopLeftRadius) == 6f, "B: the Gallery's scrollbar thumb, skinned before it was added, has B's radius",
+                // A thumb is 4 wide: the theme's radius, B's 6, comes down to 2.
+                Check(thumb != null && Px(thumb.style.borderTopLeftRadius) == 2f, "B: the Gallery's scrollbar thumb, skinned before it was added, is rounded to its width",
                     thumb == null ? "none" : Px(thumb.style.borderTopLeftRadius).ToString());
                 var seg = w.Root.Q("mode").Query<Button>().ToList()[1];
                 Check(Near(seg.style.backgroundColor.value, b[Role.Danger]), "B: a Choice button's background is B's Danger", seg.style.backgroundColor.value.ToString());
@@ -543,7 +544,8 @@ namespace Facet.Mod
                     eq &= Mathf.Abs(tile(k).worldBound.width - w0) <= 1f;
                     line &= Mathf.Abs(tile(k).worldBound.yMin - tile(0).worldBound.yMin) <= 1f;
                 }
-                Check(eq && line && w0 > 20f, "the first five tiles are equal width +-1 on one line", w0 + "");
+                Check(eq && line && w0 > 20f, "the first five tiles are equal width +-1 on one line", "grid " + tile(0).parent.contentRect.width + ": "
+                    + string.Join(" | ", Enumerable.Range(0, 5).Select(k => tile(k).worldBound.x + "," + tile(k).worldBound.y + " w " + tile(k).worldBound.width)));
                 Check(tile(5).worldBound.yMin > tile(0).worldBound.yMax - 1f, "the 6th wraps", tile(5).worldBound.ToString());
 
                 // Final review I2: in a card the grid is a card row, Sizes.Pad inside the borders and Gap under the header.

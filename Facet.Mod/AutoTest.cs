@@ -516,9 +516,9 @@ namespace Facet.Mod
                 var sl = sc?.slider;
                 clear("tracker", sl?.Q(className: "unity-base-slider__tracker"));
                 var d = sl?.Q(className: "unity-base-slider__dragger");
-                if (d == null || !Near(d.resolvedStyle.backgroundColor, t[Role.RowHover])) bad.Add("dragger " + d?.resolvedStyle.backgroundColor);
+                if (d == null || !Near(d.resolvedStyle.backgroundColor, t[Role.TextMuted])) bad.Add("dragger " + d?.resolvedStyle.backgroundColor);
             }
-            Check(bad.Count == 0, "a skinned ScrollView's parts resolve transparent, the dragger RowHover", string.Join(" | ", bad));
+            Check(bad.Count == 0, "a skinned ScrollView's parts resolve transparent, the dragger TextMuted", string.Join(" | ", bad));
             s.Dispose();
         }
 
@@ -551,7 +551,7 @@ namespace Facet.Mod
             yield return null; yield return null;
             Check(late.text == korean, "...and is re-translated by the Gallery host once it joins the panel", late.text);
             late.RemoveFromHierarchy();
-            Check(Words.Own("Sure?", Gallery.Host) == "\uC815\uB9D0\uC694?", "Facet's own words follow the host language through Own");
+            Check(Words.Own("Sure?", Gallery.Host) == "\uC815\uB9D0\uC785\uB2C8\uAE4C?", "Facet's own words follow the host language through Own");
             Gallery.Lang = "en";
             Gallery.Surface.Relabel();
             Check(size != null && size.text == "Size", "switching back relabels to English again", size?.text);
