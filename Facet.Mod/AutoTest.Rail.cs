@@ -402,11 +402,12 @@ namespace Facet.Mod
             using (e) root.panel.visualTree.SendEvent(e);
         }
 
-        // Down at `from`, `dx` along in six moves a frame apart, then up.
+        /* Down at `from`, `dx` along in six moves, then up, all within one frame: the player's mouse is the same
+           pointer, and a move of it between two frames would reach the handle that holds the pointer. */
         static IEnumerator DragBy(VisualElement root, Vector2 from, float dx)
         {
-            PanelPointer(root, EventType.MouseDown, from); yield return null;
-            for (int i = 1; i <= 6; i++) { PanelPointer(root, EventType.MouseDrag, from + new Vector2(dx * i / 6f, 0f)); yield return null; }
+            PanelPointer(root, EventType.MouseDown, from);
+            for (int i = 1; i <= 6; i++) PanelPointer(root, EventType.MouseDrag, from + new Vector2(dx * i / 6f, 0f));
             PanelPointer(root, EventType.MouseUp, from + new Vector2(dx, 0f)); yield return null; yield return null;
         }
 
