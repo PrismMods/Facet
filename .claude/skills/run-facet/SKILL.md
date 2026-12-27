@@ -54,3 +54,14 @@ calls each step in this order, and each runs alone as a dry check).
   run, `Run` each section's speed (0 unless it is about motion) with smooth off, and a section that needs
   another speed or the glide takes its own nested hold: a check never sets up motion by writing
   `Anim.Speed` or `Anim.SmoothScroll`, only a check of the store itself does.
+- **A simulated drag shares the mouse's pointer.** The gallery sends its pointer events as pointer 0, the
+  real mouse's, and the real mouse's moves reach the panels too, even with the game behind other windows
+  (seen 2026-12-27: three moves at the mouse's own x during one section). While an element holds the
+  pointer, a real move between two frames goes to it: the rail's handle then follows the real mouse, the
+  rail ends open at `MaxRail` (380), and the three rail-drag checks fail together (2 of 6 runs on
+  2026-12-26, with the player at the Mac). `DragBy` in `AutoTest.Rail.cs` therefore sends down, moves and
+  up within one frame; with a move injected every frame the old drag ended at 380.25 and the new one shut
+  the rail. `DragAt` (editor, canvas) is still a frame apart and has not failed that way.
+- **The collection check can fail alone.** "a step on a removed row ... lets the row be collected" failed
+  once in nine runs (2026-12-27, `alive True`) with nothing changed before it in the run: it reads a weak
+  reference after `GC.Collect()`. Run again before reading anything into it.
