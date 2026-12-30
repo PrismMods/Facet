@@ -3,3 +3,6 @@ obj/
 dist/
 *.user
 .superpowers/
+
+# Agent rules, kept locally
+/agents/
